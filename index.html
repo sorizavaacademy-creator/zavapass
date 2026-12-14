@@ -12,7 +12,7 @@
 (function(){ try{ var p=location.pathname; if(!/\.github\.io$/i.test(location.hostname) && /^\/stenotalk(\/|$)/i.test(p)){ location.replace('/zavapass' + (p.replace(/^\/stenotalk/i,'') || '/') + location.search + location.hash); } }catch(e){} })();
 (function(){ try{ var p=location.pathname; if(/\/zavapass$/i.test(p)) history.replaceState(null,'',p+'/'+location.search+location.hash); }catch(e){} })();
 (function(){ try{ if(/[?&]v=\d+/.test(location.search)){ var q=new URLSearchParams(location.search); q.delete('v'); var qs=q.toString(); history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash); } }catch(e){} })();
-var APP_VERSION = '2026-12-08a';
+var APP_VERSION = '2026-12-14a';
 </script>
 <script>
 /* 2026-10-20l 카카오톡 등 앱 안의 창(인앱 브라우저)으로 열면 카메라·마이크·음성 인식이 막힘
@@ -5437,6 +5437,32 @@ body:has(#modal-icon-new.active) #home-bar{display:none !important;}
 .rq-acts{display:flex;flex-direction:column;gap:6px;flex:none;}
 .rq-merge{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#fbf4e4;font-size:12.5px;color:#8a6a2a;}
 @media(max-width:640px){ .rq-row{flex-direction:column;} .rq-acts{flex-direction:row;flex-wrap:wrap;} }
+/* 2026-12-10 소리자바 아카이브 연동: 가입 창 안내 띠 · 승인 대기 화면 카드 · 관리자 연동 창 */
+#modal-signup .su-zl{display:flex;flex-direction:column;gap:4px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--blue-100);border-radius:12px;background:#F5F8FF;color:var(--navy-900);font-size:13px;line-height:1.5}
+#modal-signup .su-zl b{font-size:13.5px}
+#modal-signup .su-zl small{color:var(--slate-600);font-size:12px}
+#modal-signup .su-zl .su-zl-bad{color:var(--amber-600);font-weight:600}
+#modal-signup .su-zl-ref{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:12.5px;font-weight:600}
+#modal-signup .su-zl-ref em{font-style:normal;font-weight:400;color:var(--slate-400)}
+#modal-signup .su-zl-ref input{padding:8px 10px;border:1px solid var(--slate-300);border-radius:8px;font:inherit;font-weight:400}
+#screen-pending .pd-zl{position:relative;z-index:2;max-width:560px;margin:0 auto 14px;padding:14px 16px;border:1px solid var(--blue-100);border-radius:14px;background:#fff;color:var(--navy-900);font-size:13.5px;line-height:1.6}
+#screen-pending .pd-zl h3{margin:0 0 6px;font-size:14px}
+#screen-pending .pd-zl ul{margin:0 0 6px;padding:0;list-style:none}
+#screen-pending .pd-zl small{color:var(--slate-600);font-size:12px}
+.zl-ov .modal-box{max-width:980px;width:96vw}
+.zl-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.zl-tabs button{padding:6px 12px;border:1px solid var(--slate-300);border-radius:999px;background:#fff;font:inherit;font-size:12.5px;cursor:pointer}
+.zl-tabs button.on{background:var(--navy-900);border-color:var(--navy-900);color:#fff}
+.zl-t{width:100%;border-collapse:collapse;font-size:12.5px}
+.zl-t th,.zl-t td{padding:8px 6px;border-bottom:1px solid var(--slate-100);text-align:left;vertical-align:top}
+.zl-t th{color:var(--slate-600);font-weight:600;white-space:nowrap}
+.zl-t .zl-diff{color:var(--amber-600);font-weight:600}
+.zl-t .zl-acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.zl-t .zl-acts button{padding:4px 9px;border:1px solid var(--slate-300);border-radius:8px;background:#fff;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.zl-t .zl-acts button.pri{background:var(--blue-600);border-color:var(--blue-600);color:#fff}
+.zl-t .zl-acts button:disabled{opacity:.5;cursor:default}
+.zl-note{margin:0 0 10px;color:var(--slate-600);font-size:12px;line-height:1.6}
+.zl-empty{padding:28px 0;text-align:center;color:var(--slate-400)}
 </style>
 </head>
 <body>
@@ -8563,6 +8589,7 @@ function renderPendingScreen(){
   if(closed){ try{ RealReport.renderClosed(); }catch(_){} try{ Rejoin.load().then(()=>Rejoin.render()); }catch(_){} }
   else { try{ Approval.load().then(()=>Approval.render()); }catch(_){} }
   if(!KAKAO_CHANNEL_URL){ const k = document.getElementById('pd-kakao'); if(k) k.textContent = '담당자에게 따로 알리기'; }
+  try{ ArchiveLink.paintPending(); }catch(_){}   // 2026-12-10 아카이브 연동 상태 카드 (연동이 없으면 아무것도 안 그림)
 }
 /** 카카오톡 채널로 승인 요청 (주소가 없으면 의견 보내기 창) */
 function pendingKakao(){
@@ -8789,6 +8816,7 @@ async function handleLogin(){
     const pwEl = document.getElementById('login-pw'); if(pwEl){ pwEl.value=''; pwEl.focus(); }
     return;
   }
+  try{ await ArchiveLink.resume(data.user); }catch(_){}   // 2026-12-10 아카이브 안내 링크 코드가 있으면 프로필을 읽기 전에 내 계정에 연결 (실패해도 로그인은 그대로)
   const { data: profile, error: profErr } = await sb
     .from('profiles').select('*').eq('id', data.user.id).single();
   btn.textContent='로그인'; btn.disabled=false;
@@ -8970,6 +8998,7 @@ async function tryRestoreSession(){
   const { data } = await sb.auth.getSession();
   if(!data || !data.session) return;
   const userId = data.session.user.id;
+  try{ await ArchiveLink.resume(data.session.user); }catch(_){}   // 2026-12-10 아카이브 안내 링크 코드가 있으면 프로필을 읽기 전에 내 계정에 연결 (실패해도 로그인은 그대로)
   const { data: profile, error } = await sb.from('profiles').select('*').eq('id', userId).single();
   if(error || !profile) return;
   if(await rejectIfExpired(profile, data.session.user)) return;
@@ -18993,6 +19022,7 @@ async function renderAdmin(){
     { const ct = state.captureTries || []; const ids = [...new Set(ct.map(x=>x.user_id))]; if(ids.length){ const nm = ids.map(id=>{ const u = users.find(x=>x.id===id); return u ? escapeHtml(u.name||'') : ''; }).filter(Boolean); items.push({ cls:'', txt:`<b>${ids.length}명</b>이 최근 7일 동안 질문 준비 화면을 복사·캡처하려 했어요 <small>(${nm.slice(0,4).join(', ')}${nm.length>4?' 외':''} · ${ct.length}번)</small>`, go:"adminGo('live')", btn:'접속 현황 보기' }); } }
     const fbNew = (state.feedbackRows||[]).filter(fbAlert).length;
     { const tc = (typeof TcCredit !== 'undefined') ? TcCredit.sub : null; if(tc && tc.plan_credits){ const left = Math.max(0, tc.plan_credits - tc.used_credits), pct = Math.round(left / tc.plan_credits * 100); if(pct < 20) items.push({ cls:'warn', txt:`타입캐스트 크레딧이 <b>${pct}%</b>(${left.toLocaleString('ko-KR')}) 남았어요 <small>(회사 다른 프로그램과 함께 써요)</small>`, go:"showAdminView('tccredit')", btn:'크레딧 보기' }); } }   // 2026-10-22m
+    try{ const zl = ArchiveLinkAdmin.todo(); if(zl) items.push(zl); }catch(_){}   // 2026-12-10 아카이브 연동 확인·승인 대기
     if(fbNew) items.push({ cls:'warn', txt:`아직 안 읽은 <b>의견·문제 ${fbNew}건</b>이 있어요${(state.feedbackRows||[]).some(r=>fbAlert(r) && r.auto) ? ' <small>(자동 기록된 오류 포함)</small>' : ''}`, go:"adminGo('feedback')", btn:'읽으러 가기' });
     todoEl.innerHTML = `<div class="ov-todo-title"><span>확인이 필요한 것</span><small>${items.length ? items.length+'개 항목' : '0개 항목'}</small></div>` + (items.length
       ? `<ul class="ov-todo-list">` + items.map(it=>{ const m = it.txt.match(/<b>(\d+)[^<]*<\/b>/); const n = m ? m[1] : ''; return `<li><button type="button" class="ov-todo-item ${it.cls}" onclick="${it.go}"><span class="n">${n || '!'}</span><span class="tx">${it.txt}</span><span class="go">${it.btn} <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg></span></button></li>`; }).join('') + `</ul>`
@@ -22348,6 +22378,7 @@ function openAdminUserDetail(userId){
   document.getElementById('au-ai').value = u.ai_override || '';
   const ua = accessInfo(u.access_until);
   document.getElementById('au-until-hint').textContent = !ua.until ? '기한 없음 (이 날짜까지만 연습 가능하게 하려면 면접일을 넣어 주세요)' : (ua.expired ? `${ua.label}에 이용 기간이 끝났어요 — 날짜를 늘리면 다시 연습할 수 있어요` : `${ua.label}까지 · ${ua.daysLeft===0?'오늘까지':ua.daysLeft+'일 남음'}`);
+  { const h = document.getElementById('au-until-hint'); if(h) delete h.dataset.zl; try{ ArchiveLinkAdmin.userNote(u.id); }catch(_){} }   // 2026-12-10 아카이브 연동 계정 안내
 
   // 요약 숫자
   const usg = (state.adminAiUsage||{})[userId] || { used_today:0, used_total:0 };
@@ -22760,6 +22791,7 @@ function openSignup(){
   const pledge=document.getElementById('signup-pledge'); if(pledge){ pledge.checked=false; validateSignupField('pledge'); }
   const pe=document.getElementById('signup-phone-err'); if(pe) pe.textContent='';
   document.querySelectorAll('#signup-pw-rules [data-rule]').forEach(el=>el.classList.remove('ok','bad'));
+  try{ ArchiveLink.paintSignup(); }catch(_){}   // 2026-12-10 아카이브 안내 링크로 왔으면 안내 띠
 }
 function closeSignup(){
   document.getElementById('modal-signup').classList.remove('active');
@@ -22870,7 +22902,7 @@ async function submitSignup(){
   }
   const signupBtn = document.querySelector('#modal-signup .btn-solid'); if(signupBtn){ signupBtn.disabled = true; signupBtn.textContent = '가입 중…'; }
   const restoreBtn = ()=>{ if(signupBtn){ signupBtn.disabled = false; signupBtn.textContent = '가입하기'; } };
-  let signRes; try{ signRes = await sb.auth.signUp({ email, password: pw }); }catch(e){ restoreBtn(); showToast('회원가입 요청에 실패했어요. 인터넷 연결을 확인해 주세요.'); return; }
+  let signRes; try{ signRes = await sb.auth.signUp(ArchiveLink.code() ? { email, password: pw, options: { data: { zv_signup: { zl: ArchiveLink.code() } } } } : { email, password: pw });   /* 2026-12-10 아카이브 링크 코드를 계정에도 남김(이메일 확인 뒤 다른 기기에서 처음 로그인해도 연결) */ }catch(e){ restoreBtn(); showToast('회원가입 요청에 실패했어요. 인터넷 연결을 확인해 주세요.'); return; }
   const { data, error } = signRes;
   if(error){
     restoreBtn();
@@ -22913,7 +22945,11 @@ async function submitSignup(){
   }
   closeSignup();
 
-  if(data.session){
+  if(data.session && ArchiveLink.code()){
+    // 2026-12-10 아카이브 안내 링크로 가입: 코드로 계정을 연결(동일인 확인 → 승인 대기)한 뒤 로그인할 때와 같은 준비로 들어감
+    await ArchiveLink.claim();
+    await tryRestoreSession();
+  }else if(data.session){
     // 이메일 확인이 꺼져 있는 프로젝트라면 가입과 동시에 로그인 세션이 생깁니다.
     state.currentUser = { id:userId, email, name, phone, note: note || '서류 결과 확인 중', isAdmin:false, allowed:[], status:'준비 중' };
     state.username = name;
@@ -23115,6 +23151,264 @@ const IconNotice = {
   }
 };
 try{ HomeApp.init(); }catch(e){ console.warn('HomeApp', e); }
+
+/* 2026-12-10 소리자바 아카이브 연동 (학생 쪽) — 설계 docs/archive-link-2026-12-10.md
+   아카이브가 보낸 안내 링크(…/?zl=ZP-XXXX-XXXX)로 들어오면 코드를 기기에 7일 보관 → 가입·로그인 직후 서버 함수 archive-link의 claim으로
+   내 계정에 연결(동일인 확인은 서버가 DB의 가입 정보로 함). 승인·기간은 서버(archive_links → profiles)가 정하고 여기는 보여 주기만.
+   - 코드로 가입해도 처음에는 승인 대기 (승인하면 그 공고 분야 하나만 면접일까지 열림)
+   - 연동된 계정은 2분마다 서버의 분야·기간을 다시 읽음 → 관리자가 즉시 회수하면 열린 화면도 1~3분 안에 '기간 종료'로 (startAccessWatch가 처리)
+   - 서버 함수가 없거나(배포 전)·끊기면 조용히 넘어가고 가입·로그인은 예전 그대로. 코드는 남겨 두었다가 다음 로그인 때 다시 */
+const ArchiveLink = {
+  KEY: 'zp_archive_code',
+  TTL: 7 * 86400000,
+  peekInfo: null, links: null, last: null, _busy: null, _iv: null, _peekFor: '',
+  normCode(s){ const t = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^ZP/, ''); return t.length === 8 ? `ZP-${t.slice(0, 4)}-${t.slice(4)}` : ''; },
+  /** 주소창의 ?zl= 을 읽어 보관하고 주소에서는 지움 (새로고침·공유 때 코드가 남지 않게) */
+  capture(){
+    let c = '';
+    try{ const u = new URL(location.href); c = this.normCode(u.searchParams.get('zl')); if(u.searchParams.has('zl')){ u.searchParams.delete('zl'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } }catch(_){}
+    if(c){ try{ localStorage.setItem(this.KEY, JSON.stringify({ code: c, at: Date.now() })); }catch(_){ this._mem = c; } }
+    return c;
+  },
+  code(){
+    if(this._mem) return this._mem;
+    try{ const v = JSON.parse(localStorage.getItem(this.KEY) || 'null'); if(v && v.code && Date.now() - (v.at || 0) < this.TTL) return this.normCode(v.code); if(v) localStorage.removeItem(this.KEY); }catch(_){ try{ localStorage.removeItem(this.KEY); }catch(__){} }
+    return '';
+  },
+  clear(){ this._mem = ''; try{ localStorage.removeItem(this.KEY); }catch(_){} },
+  /** 서버 함수 부르기 → { ok, … } 또는 { ok:false, code, message, net } (던지지 않음) */
+  async call(action, body){
+    let r;
+    try{ r = await sb.functions.invoke('archive-link', { body: Object.assign({ action }, body || {}) }); }
+    catch(e){ return { ok:false, code:'net', net:true, message:'인터넷 연결을 확인한 뒤 다시 해 주세요.' }; }
+    if(r && r.error){
+      const ctx = r.error.context; const st = ctx && ctx.status;
+      try{ const j = ctx && typeof ctx.json === 'function' ? await ctx.json() : null; if(j && j.code) return j; }catch(_){}
+      if(st === 404) return { ok:false, code:'not_deployed', message:'연동 기능이 아직 준비되지 않았어요.' };
+      return { ok:false, code:'net', net:true, message:'잠시 연결이 안 돼요. 잠시 뒤 다시 해 주세요.' };
+    }
+    return (r && r.data) || { ok:false, code:'empty', message:'서버가 빈 답을 보냈어요.' };
+  },
+  STATUS: { waiting_signup:['가입 전',''], needs_review:['담당자 확인 중','warn'], pending_approval:['승인 대기','info'], active:['이용 중','ok'], expired:['기간 끝남',''], revoked:['이용 중지',''], cancelled:['취소','']},
+  label(s){ return (this.STATUS[s] || [s || '', ''])[0]; },
+  md(d){ return d ? `${+String(d).slice(5, 7)}월 ${+String(d).slice(8, 10)}일` : ''; },
+  /** 가입 창이 열릴 때: 코드가 있으면 안내 띠(가려진 이름·기관·면접일) + 번호 칸(아카이브가 번호를 적어 보냈을 때만) */
+  async paintSignup(){
+    const box = document.querySelector('#modal-signup .modal-body') || document.querySelector('#modal-signup .modal-box'); if(!box) return;
+    let el = document.getElementById('su-zl');
+    const c = this.code();
+    if(!c){ if(el) el.remove(); return; }
+    if(!el){ el = document.createElement('div'); el.id = 'su-zl'; el.className = 'su-zl'; el.setAttribute('role', 'note'); box.insertBefore(el, box.firstChild); }
+    const draw = ()=>{
+      const p = this.peekInfo && this._peekFor === c ? this.peekInfo : null;
+      const what = p ? [p.org_name || p.job_name, p.interview_date ? this.md(p.interview_date) + ' 면접' : ''].filter(Boolean).join(' · ') : '';
+      el.innerHTML = `<b>소리자바 아카이브 안내 링크로 가입하고 있어요</b>`
+        + `<span>${p ? escapeHtml((p.masked_name ? p.masked_name + '님 · ' : '') + (what || '모의면접 연습')) + (p.until ? ` · ${escapeHtml(this.md(p.until))}까지 이용${p.tentative ? '(면접일 확정 전 임시)' : ''}` : '') : '연동 코드 ' + escapeHtml(c)}</span>`
+        + `<small>이름과 휴대폰 번호를 지원할 때와 똑같이 적어 주세요. 가입하면 담당자가 확인한 뒤 바로 열려요.</small>`
+        + (p && p.needs_ref ? `<label class="su-zl-ref">${p.ref_kind === 'iv_wait' ? '면접대기 번호' : '서류합격 번호'} <em>(알면 적기)</em><input id="signup-zl-ref" type="text" maxlength="30" autocomplete="off" inputmode="text"></label>` : '')
+        + (p && p.open === false ? `<small class="su-zl-bad">이 링크는 이미 끝났어요. 담당자에게 새 링크를 받아 주세요.</small>` : '');
+    };
+    draw();
+    if(this._peekFor !== c){
+      this._peekFor = c; this.peekInfo = null;
+      const r = await this.call('peek', { code: c });
+      if(this.code() !== c) return;
+      if(r.ok) this.peekInfo = r.peek;
+      else if(r.code === 'code_invalid'){ this.clear(); el.remove(); showToast('안내 링크의 코드를 찾지 못했어요. 그냥 가입하면 담당자가 직접 연결해 드려요.', 'warn'); return; }
+      else this._peekFor = '';   // 끊김·배포 전: 다음에 다시 물어봄
+      if(document.getElementById('su-zl') === el) draw();
+    }
+  },
+  refTyped(){ const i = document.getElementById('signup-zl-ref'); return i ? i.value.trim().slice(0, 30) : ''; },
+  /** 코드로 내 계정에 연결. 결과를 알림으로. 끊김이면 코드를 남겨 다음에 다시 */
+  async claim(opt){
+    const c = (opt && opt.code) || this.code(); if(!c) return null;
+    if(this._busy) return this._busy;
+    this._busy = (async ()=>{
+      const r = await this.call('claim', { code: c, ref_no: this.refTyped() || undefined });
+      this.last = r;
+      if(r.ok){
+        this.clear();
+        const s = r.link && r.link.status;
+        if(!(opt && opt.quiet) || !r.already) showToast(s === 'active' ? '아카이브 연동이 확인돼 면접 연습이 열렸어요.' : s === 'needs_review' ? '가입 정보가 아카이브 등록 정보와 조금 달라 담당자가 확인할 거예요.' : '아카이브 연동을 마쳤어요. 담당자가 승인하면 바로 연습할 수 있어요.', s === 'needs_review' ? 'warn' : 'ok');
+        try{ Activity.log('archive_link_claim', { status: s }); }catch(_){}
+      }else if(['code_invalid', 'code_closed', 'code_used', 'staff_account'].includes(r.code)){
+        this.clear(); showToast(r.message || '안내 링크를 연결하지 못했어요.', 'warn');
+      }else if(r.code === 'too_many'){ showToast(r.message, 'warn'); }
+      return r;
+    })();
+    try{ return await this._busy; } finally { this._busy = null; }
+  },
+  /** 로그인·세션 복원 직후 (프로필을 읽기 전): 가입 때 계정에 남긴 코드도 봄 → 연결 → 내 연동 읽기·2분 확인 시작 */
+  async resume(user){
+    try{
+      if(!this.code()){ const m = user && user.user_metadata && user.user_metadata.zv_signup; const c = m && this.normCode(m.zl); if(c && Date.now() - Date.parse(user.created_at || 0) < this.TTL) this._mem = c; }   // 이메일 확인 뒤 다른 기기에서 처음 로그인해도 (가입 7일 안만)
+      if(this.code()) await Promise.race([this.claim({ quiet:true }), new Promise(r=>setTimeout(r, 8000))]);   // 8초 넘으면 로그인은 먼저 (코드는 남아 다음에)
+    }catch(_){}
+    this.loadMine();
+  },
+  async loadMine(){
+    const r = await this.call('mine');
+    this.links = r.ok ? (r.links || []) : (r.code === 'not_deployed' ? [] : this.links);
+    if(this.links && this.links.length) this.watch(); else this.stop();
+    try{ if(document.getElementById('screen-pending') && document.getElementById('screen-pending').classList.contains('active')) this.paintPending(); }catch(_){}
+    return this.links;
+  },
+  /** 승인 대기·기간 종료 화면 위에 '아카이브 연동' 카드 */
+  paintPending(){
+    const host = document.querySelector('#screen-pending .pd'); if(!host) return;
+    let el = document.getElementById('pd-zl');
+    const ls = (this.links || []).filter(l=>l.status !== 'cancelled');
+    if(!ls.length){ if(el) el.remove(); return; }
+    if(!el){ el = document.createElement('section'); el.id = 'pd-zl'; el.className = 'pd-zl'; const top = host.querySelector('.pd-top'); host.insertBefore(el, top ? top.nextSibling : host.firstChild); }
+    el.innerHTML = `<h3>소리자바 아카이브 연동</h3><ul>` + ls.slice(0, 5).map(l=>{ const st = this.STATUS[l.status] || ['', ''];
+      return `<li><span class="status-chip ${st[1]}">${escapeHtml(st[0])}</span> <b>${escapeHtml(l.org_name || l.job_name || '모의면접')}</b>`
+        + `${l.interview_date ? ` · 면접 ${escapeHtml(this.md(l.interview_date))}` : ''}${l.effective_until && l.status !== 'revoked' ? ` · ${escapeHtml(this.md(l.effective_until))}까지${l.tentative ? '(임시)' : ''}` : ''}</li>`; }).join('')
+      + `</ul><small>${ls.some(l=>l.status === 'pending_approval' || l.status === 'needs_review') ? '담당자가 승인하면 이 화면이 1분 안에 저절로 바뀌어요.' : '면접 연습이 다시 필요하면 담당자에게 문의해 주세요.'}</small>`;
+  },
+  /** 연동된 계정: 2분마다 서버의 분야·기간을 다시 읽어 바뀌었으면 반영 (만료·회수는 startAccessWatch가 1분 안에 화면을 닫음) */
+  watch(){
+    if(this._iv) return;
+    this._iv = setInterval(async ()=>{
+      const u = state.currentUser; if(!u || u.isAdmin){ this.stop(); return; }
+      try{
+        const { data: p, error } = await sb.from('profiles').select('allowed_fields, access_until').eq('id', u.id).single();
+        if(error || !p || state.currentUser !== u) return;
+        const changed = String(p.access_until || '') !== String(u.accessUntil || '') || (p.allowed_fields || []).join(',') !== (u.allowed || []).join(',');
+        if(!changed) return;
+        u.allowed = p.allowed_fields || []; u.accessUntil = p.access_until || null;
+        try{ startAccessWatch(); }catch(_){}
+      }catch(_){}
+    }, 120000);
+  },
+  stop(){ if(this._iv){ clearInterval(this._iv); this._iv = null; } },
+};
+try{ if(ArchiveLink.capture()) setTimeout(()=>{ try{ if(!state.currentUser) showToast('안내 링크를 받았어요. 처음이면 회원가입, 이미 계정이 있으면 로그인해 주세요.', 'info'); }catch(_){} }, 900); }catch(_){}
+/* 2026-12-10 소리자바 아카이브 연동 (관리자 쪽) — 설계 docs/archive-link-2026-12-10.md
+   승인·회수·연장·연결은 모두 서버 함수 archive-link(admin_*)로 함 → 서버가 권한(profiles)을 다시 계산하고 아카이브에 알림.
+   이 화면은 목록을 읽어 보여 주고 버튼만 보냄. 확인 창 없이 바로 하고, 회수는 '되돌리기'로 풀 수 있음.
+   할 일 목록(renderAdmin '확인이 필요한 것')에 '확인필요·승인대기 N명' 한 줄 (목록을 읽은 뒤 그 자리에 끼움) */
+const ArchiveLinkAdmin = {
+  rows: null, today: '', dead: 0, tab: 'review', at: 0, _busy: {}, _ext: '', _loading: null,
+  TABS: [['review','확인필요'],['pending','승인대기'],['waiting','가입 전'],['active','이용 중'],['ended','끝남']],
+  TAB_ST: { review:['needs_review'], pending:['pending_approval'], waiting:['waiting_signup'], active:['active'], ended:['expired','revoked','cancelled'] },
+  REASON: { name:'이름', phone:'휴대폰', ref:'번호' },
+  counts(){ const r = this.rows || []; return { review: r.filter(l=>l.status === 'needs_review').length, pending: r.filter(l=>l.status === 'pending_approval').length }; },
+  async load(force){
+    if(this._loading) return this._loading;
+    if(!force && this.rows && Date.now() - this.at < 300000) return this.rows;
+    this._loading = (async ()=>{
+      const r = await ArchiveLink.call('admin_list');
+      if(r.ok){ this.rows = r.links || []; this.today = r.today || ''; this.dead = r.dead_events || 0; this.at = Date.now(); this.err = ''; }
+      else this.err = r.code === 'not_deployed' || r.code === 'not_ready' ? '' : (r.message || '목록을 읽지 못했어요.');
+      return this.rows;
+    })();
+    try{ return await this._loading; } finally { this._loading = null; }
+  },
+  /** renderAdmin 할 일 목록: 읽어 둔 게 있으면 바로 한 줄, 없으면 읽은 뒤 목록에 끼움 */
+  todo(){
+    if(!this.rows){ this.load().then(()=>this.injectTodo()).catch(()=>{}); return null; }
+    if(Date.now() - this.at > 300000) this.load(true).catch(()=>{});
+    return this.item();
+  },
+  item(){
+    const c = this.counts(), n = c.review + c.pending;
+    if(!n && !this.dead) return null;
+    return { cls:'warn', txt:`<b>${n}명</b>이 아카이브 연동 확인·승인을 기다려요 <small>(${c.review ? '확인필요 ' + c.review + ' · ' : ''}승인대기 ${c.pending}${this.dead ? ' · 아카이브에 못 보낸 알림 ' + this.dead + '건' : ''})</small>`, go:"ArchiveLinkAdmin.open()", btn:'연동 보기' };
+  },
+  injectTodo(){
+    const it = this.item(); const box = document.getElementById('ov-todo'); if(!it || !box || box.querySelector('[data-zl-todo]')) return;
+    let ul = box.querySelector('.ov-todo-list');
+    if(!ul){ const em = box.querySelector('.ov-todo-empty'); if(em) em.remove(); ul = document.createElement('ul'); ul.className = 'ov-todo-list'; box.appendChild(ul); }
+    const li = document.createElement('li'); li.setAttribute('data-zl-todo', '1');
+    li.innerHTML = `<button type="button" class="ov-todo-item ${it.cls}" onclick="${it.go}"><span class="n">${(it.txt.match(/<b>(\d+)/) || [])[1] || '!'}</span><span class="tx">${it.txt}</span><span class="go">${it.btn}</span></button>`;
+    ul.insertBefore(li, ul.firstChild);
+  },
+  async open(tab){
+    let ov = document.getElementById('modal-zl');
+    if(!ov){ ov = document.createElement('div'); ov.id = 'modal-zl'; ov.className = 'modal-overlay zl-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'zl-title');
+      ov.innerHTML = `<div class="modal-box"><div class="modal-head"><h2 id="zl-title">소리자바 아카이브 연동</h2><p>아카이브에서 모의면접 대상으로 지정한 지원자예요. 승인하면 그 공고 면접일 밤 12시 전까지 연습이 열려요.</p></div><div class="modal-body" id="zl-body"></div><div class="modal-foot"><button type="button" class="btn btn-outline" onclick="ArchiveLinkAdmin.open()">새로 고침</button><button type="button" class="btn btn-solid" onclick="ArchiveLinkAdmin.close()">닫기</button></div></div>`;
+      ov.onclick = e=>{ if(e.target === ov) this.close(); };
+      document.body.appendChild(ov); }
+    ov.classList.add('active');
+    if(!this._esc){ this._esc = e=>{ if(e.key === 'Escape' && ov.classList.contains('active')){ e.stopPropagation(); this.close(); } }; document.addEventListener('keydown', this._esc, true); }
+    if(tab) this.tab = tab;
+    const body = document.getElementById('zl-body'); if(body && !this.rows) body.innerHTML = '<div class="zl-empty">불러오는 중…</div>';
+    await this.load(true);
+    if(!tab && this.rows){ const c = this.counts(); if(this.tab === 'review' && !c.review && c.pending) this.tab = 'pending'; }
+    this.paint();
+  },
+  close(){ const ov = document.getElementById('modal-zl'); if(ov) ov.classList.remove('active'); if(this._esc){ document.removeEventListener('keydown', this._esc, true); this._esc = null; } },
+  md(d){ return d ? String(d).slice(5, 10).replace('-', '/') : ''; },
+  paint(){
+    const body = document.getElementById('zl-body'); if(!body) return;
+    if(this.err && !this.rows){ body.innerHTML = `<div class="zl-empty">${escapeHtml(this.err)}</div>`; return; }
+    if(!this.rows){ body.innerHTML = '<div class="zl-empty">연동 기능이 아직 준비되지 않았어요 (서버 함수 배포 전).</div>'; return; }
+    const by = t=>this.rows.filter(l=>this.TAB_ST[t].includes(l.status));
+    const tabs = `<div class="zl-tabs" role="tablist">` + this.TABS.map(([k, n])=>`<button type="button" role="tab" aria-selected="${this.tab === k}" class="${this.tab === k ? 'on' : ''}" onclick="ArchiveLinkAdmin.tab='${k}';ArchiveLinkAdmin.paint()">${n} ${by(k).length}</button>`).join('') + `</div>`;
+    const note = `<p class="zl-note">승인하면 그 공고 분야 하나만 면접일 밤 12시 전까지 열려요. 여러 공고에 붙은 사람은 사용자 창에서 분야를 손으로 하나 더 열고 기간도 늘려 주세요 (손으로 연 분야는 연동이 건드리지 않아요). 연동 공고의 기간은 여기의 <b>연장</b>으로 바꿔요.${this.err ? ' · <span class="zl-diff">' + escapeHtml(this.err) + '</span>' : ''}${this.dead ? ` · <span class="zl-diff">아카이브에 못 보낸 알림 ${this.dead}건 (아카이브가 15분마다 상태를 다시 맞춰요)</span>` : ''}</p>`;
+    const list = by(this.tab);
+    if(!list.length){ body.innerHTML = tabs + note + '<div class="zl-empty">해당하는 지원자가 없어요.</div>'; return; }
+    const rows = list.map(l=>{
+      const a = l.account, diff = new Set(l.reasons || []), busy = !!this._busy[l.code];
+      const acct = a ? `<span class="${diff.has('name') ? 'zl-diff' : ''}">${escapeHtml(a.name || '(이름 없음)')}</span><br><span class="${diff.has('phone') ? 'zl-diff' : ''}">${escapeHtml(a.phone || '-')}</span>${a.contact_email ? '<br><small>' + escapeHtml(a.contact_email) + '</small>' : ''}`
+        : (l.candidates || []).length ? (l.candidates || []).map(c=>`<div>${escapeHtml(c.name || '')} ${escapeHtml(c.phone || '')}${c.linked_elsewhere ? ' <small>(다른 연동 있음)</small>' : ''}<div class="zl-acts" style="justify-content:flex-start"><button type="button" ${busy ? 'disabled' : ''} onclick="ArchiveLinkAdmin.act('admin_link','${escapeHtml(l.code)}',{user_id:'${escapeHtml(c.id)}'})">이 계정과 연결</button><button type="button" class="pri" ${busy ? 'disabled' : ''} onclick="ArchiveLinkAdmin.act('admin_link','${escapeHtml(l.code)}',{user_id:'${escapeHtml(c.id)}',approve:true})">연결하고 승인</button></div></div>`).join('')
+        : '<small>아직 가입 안 함</small>';
+      const why = diff.size ? `<div class="zl-diff">다름: ${[...diff].map(x=>this.REASON[x] || x).join(', ')}</div>` : '';
+      const ext = this._ext === l.code
+        ? `<input type="date" id="zl-ext" value="${escapeHtml(l.extend_until || l.effective_until || '')}" aria-label="새 만료일"><button type="button" class="pri" ${busy ? 'disabled' : ''} onclick="ArchiveLinkAdmin.act('admin_extend','${escapeHtml(l.code)}',{until:document.getElementById('zl-ext').value})">저장</button>${l.extend_until ? `<button type="button" ${busy ? 'disabled' : ''} onclick="ArchiveLinkAdmin.act('admin_extend','${escapeHtml(l.code)}',{until:null})">면접일 기준으로</button>` : ''}<button type="button" onclick="ArchiveLinkAdmin._ext='';ArchiveLinkAdmin.paint()">취소</button>`
+        : '';
+      const b = (act, txt, pri, extra)=>`<button type="button" class="${pri ? 'pri' : ''}" ${busy ? 'disabled' : ''} onclick="ArchiveLinkAdmin.act('${act}','${escapeHtml(l.code)}'${extra ? ',' + extra : ''})">${txt}</button>`;
+      const acts = ext || [
+        // 2026-12-10 승인 버튼은 가입 전에도 보이되 꺼 두고, 학생이 링크로 가입해 계정이 이어지면 켜짐
+        ['needs_review','pending_approval','waiting_signup'].includes(l.status) ? (l.user_linked ? b('admin_approve', '승인', true) : `<button type="button" class="pri" disabled title="학생이 아직 링크로 가입하지 않았어요">승인 (가입 후)</button>`) : '',
+        ['active','expired','pending_approval','needs_review','waiting_signup'].includes(l.status) ? `<button type="button" ${busy ? 'disabled' : ''} onclick="ArchiveLinkAdmin._ext='${escapeHtml(l.code)}';ArchiveLinkAdmin.paint()">연장</button>` : '',
+        ['active','pending_approval','needs_review','waiting_signup','expired'].includes(l.status) ? b('admin_revoke', '회수') : '',
+        l.status === 'revoked' ? b('admin_reinstate', '되돌리기', true) : '',
+      ].join('');
+      const st = ArchiveLink.STATUS[l.status] || [l.status, ''];
+      return `<tr><td><b>${escapeHtml(l.name || '')}</b><br>${escapeHtml(l.phone || '')}${l.ref_no ? `<br><small class="${diff.has('ref') ? 'zl-diff' : ''}">${l.ref_kind === 'iv_wait' ? '면접대기' : '서류합격'} ${escapeHtml(l.ref_no)}</small>` : ''}</td>`
+        + `<td>${acct}${why}</td>`
+        + `<td>${escapeHtml(l.org_name || '')}${l.job_name && l.job_name !== l.org_name ? '<br><small>' + escapeHtml(l.job_name) + '</small>' : ''}${l.field_id ? '<br><small>승인 시 열림: ' + escapeHtml((()=>{ try{ return rrFieldName(l.field_id) || l.field_id; }catch(_){ return l.field_id; } })()) + '</small>' : ''}</td>`
+        + `<td>${l.interview_date ? escapeHtml(this.md(l.interview_date)) : '<small>미정</small>'}</td>`
+        + `<td>${escapeHtml(this.md(l.effective_until))}${l.tentative ? ' <small>임시</small>' : ''}${l.extend_until ? ' <small>연장</small>' : ''}</td>`
+        + `<td><span class="status-chip ${st[1]}">${escapeHtml(st[0])}</span><br><small>${escapeHtml(l.code)}</small></td>`
+        + `<td><div class="zl-acts">${acts}</div></td></tr>`;
+    }).join('');
+    body.innerHTML = tabs + note + `<div style="overflow-x:auto"><table class="zl-t"><thead><tr><th>아카이브 등록</th><th>가입 계정</th><th>기관 · 공고</th><th>면접일</th><th>만료</th><th>상태</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  },
+  /** 버튼 하나 = 서버 요청 하나. 같은 줄 두 번 누름 막음. 결과로 그 줄만 바꾸고 목록은 뒤에서 다시 읽음 */
+  async act(action, code, extra){
+    if(this._busy[code]) return;
+    if(action === 'admin_extend' && extra && extra.until !== null && !/^\d{4}-\d{2}-\d{2}$/.test(String(extra.until || ''))){ showToast('날짜를 골라 주세요', 'warn'); return; }
+    this._busy[code] = true; this.paint();
+    let r;
+    try{ r = await ArchiveLink.call(action, Object.assign({ code }, extra || {})); }
+    finally { delete this._busy[code]; }
+    if(r && r.ok){
+      this._ext = '';
+      const i = (this.rows || []).findIndex(l=>l.code === code);
+      if(i >= 0 && r.link) Object.assign(this.rows[i], r.link);
+      showToast({ admin_approve:'승인했어요. 1~2분 안에 학생 화면이 열려요.', admin_revoke:'회수했어요. 학생 화면은 1~3분 안에 닫혀요.', admin_reinstate:'회수를 되돌렸어요.', admin_extend:'만료일을 바꿨어요.', admin_link:'계정을 연결했어요.' }[action] || '처리했어요.');
+      this.paint();
+      this.load(true).then(()=>this.paint()).catch(()=>{});
+    }else{
+      showToast((r && r.message) || '처리하지 못했어요. 잠시 뒤 다시 해 주세요.', 'warn');
+      this.paint();
+    }
+  },
+  /** 사용자 상세 창: 연동된 계정이면 기간 안내 뒤에 한마디 */
+  async userNote(userId){
+    const h = document.getElementById('au-until-hint'); if(!h) return;
+    h.dataset.zlFor = userId;   // 창을 다른 사람으로 다시 열면 늦게 온 앞사람 결과는 버림
+    try{
+      const { data, error } = await sb.from('archive_links').select('status').eq('user_id', userId).limit(5);
+      if(error || !data || !data.length || h.dataset.zlFor !== userId) return;
+      if(h.dataset.zl === userId) return; h.dataset.zl = userId;
+      h.textContent += ' · 아카이브 연동 계정이에요. 연동 공고 분야의 기간은 연동 창의 "연장"으로 바꿔요. 다른 공고 분야를 손으로 더 열 때는 기간도 그 면접일까지 늘려 주세요.';
+    }catch(_){}
+  },
+};
 
 loadRememberedEmail();
 tryRestoreSession();
