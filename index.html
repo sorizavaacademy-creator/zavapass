@@ -12,7 +12,7 @@
 (function(){ try{ var p=location.pathname; if(!/\.github\.io$/i.test(location.hostname) && /^\/stenotalk(\/|$)/i.test(p)){ location.replace('/zavapass' + (p.replace(/^\/stenotalk/i,'') || '/') + location.search + location.hash); } }catch(e){} })();
 (function(){ try{ var p=location.pathname; if(/\/zavapass$/i.test(p)) history.replaceState(null,'',p+'/'+location.search+location.hash); }catch(e){} })();
 (function(){ try{ if(/[?&]v=\d+/.test(location.search)){ var q=new URLSearchParams(location.search); q.delete('v'); var qs=q.toString(); history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash); } }catch(e){} })();
-var APP_VERSION = '2026-12-14b';
+var APP_VERSION = '2026-12-28a';
 </script>
 <script>
 /* 2026-10-20l 카카오톡 등 앱 안의 창(인앱 브라우저)으로 열면 카메라·마이크·음성 인식이 막힘
@@ -2455,6 +2455,7 @@ var APP_VERSION = '2026-12-14b';
   .qa-my-btn:hover{background:#FFF0CC;}
   .qa-my-prev{display:none;width:100%;box-sizing:border-box;font-size:14px;line-height:1.6;color:#45454a;background:#FFFCF4;border:1px solid #F1E6C8;border-radius:10px;padding:8px 12px;cursor:pointer;white-space:pre-line;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
   .qa-my-prev:empty{display:none;}
+  .qa-my-mark{display:none;margin-left:8px;vertical-align:1px;font-size:12.5px;line-height:1.5;font-weight:700;color:#7A4E00;background:#FFF8E8;border:1px solid #EAD9AE;border-radius:999px;padding:2px 9px;white-space:nowrap;} .qa-item.has-my .qa-my-mark{display:inline-block;}   /* 2026-12-28a 접혀 있어도 내 답변이 있는지 보이게 */
   #screen-practice.star-mode .qa-my-prev{-webkit-line-clamp:unset;display:block;}
   #screen-practice.star-mode .qa-my-prev:empty{display:none;}
   /* 내 답변 팝업 (휴대폰은 아래에서 올라오는 창) */
@@ -6914,10 +6915,11 @@ body:has(#modal-icon-new.active) #home-bar{display:none !important;}
           </div>
           <div class="p3-prog-head"><span>질문 열람 현황 · <span id="p3-tab-n">3</span>개 분류 전체</span><b id="p3-prog-txt">0 / 0</b></div>
           <div class="p3-bar"><i id="practice-bar-fill"></i></div>
-          <p class="p3-note">질문을 펼치면 열람한 것으로 기록돼요. 면접 실력과는 무관해요.</p>
+          <p class="p3-note">질문을 펼치면 열람한 것으로 기록되고, 다시 로그인해도 그대로 남아요. 면접 실력과는 무관해요.</p>
           <button type="button" class="p3-start" onclick="startFromPractice()">면접 준비실로 이동<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg></button>
           <p class="p3-note center">질문을 다 보지 않아도 바로 이동할 수 있어요.</p>
-          <button type="button" class="p3-star-quick" id="p3-star-quick" onclick="PNotes.showStarred()" hidden>★ 체크한 질문 <b id="p3-star-qn">0</b>개 · 내 답변 다시 보기</button>
+          <button type="button" class="p3-star-quick" id="p3-star-quick" onclick="PNotes.showStarred()" hidden>★ 체크한 질문 <b id="p3-star-qn">0</b>개 다시 보기</button>
+          <button type="button" class="p3-star-quick" id="p3-my-quick" onclick="PNotes.showMine()" hidden>✎ 내 답변 <b id="p3-my-qn">0</b>개 다시 보기</button>
         </section>
         <section class="p3-card p3-tips" id="p3-tips">
           <b>이렇게 준비해보세요</b>
@@ -6942,7 +6944,7 @@ body:has(#modal-icon-new.active) #home-bar{display:none !important;}
         <div class="p3-tools">
           <label class="p3-search"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg><input type="text" id="p3-search" placeholder="질문 검색" oninput="filterPracticeQA()" autocomplete="off"></label>
           <div class="p3-seg" id="p3-scope"><button type="button" class="on" data-v="tab" onclick="setPracticeScope('tab')">현재 탭</button><button type="button" data-v="all" onclick="setPracticeScope('all')">전체 질문</button></div>
-          <div class="p3-seg" id="p3-seen"><button type="button" class="on" data-v="all" onclick="setPracticeSeen('all')">전체</button><button type="button" data-v="unseen" onclick="setPracticeSeen('unseen')">안 본 질문</button><button type="button" data-v="seen" onclick="setPracticeSeen('seen')">열람한 질문</button><button type="button" data-v="star" onclick="setPracticeSeen('star')">★ 체크한 질문 <b id="p3-star-n">0</b></button></div>
+          <div class="p3-seg" id="p3-seen"><button type="button" class="on" data-v="all" onclick="setPracticeSeen('all')">전체</button><button type="button" data-v="unseen" onclick="setPracticeSeen('unseen')">안 본 질문</button><button type="button" data-v="seen" onclick="setPracticeSeen('seen')">열람한 질문</button><button type="button" data-v="star" onclick="setPracticeSeen('star')">★ 체크한 질문 <b id="p3-star-n">0</b></button><button type="button" data-v="mine" onclick="setPracticeSeen('mine')">✎ 내 답변 <b id="p3-my-n">0</b></button></div>
         </div>
 
         <div class="p3-star-bar" id="p3-star-bar" hidden><span id="p3-star-txt">체크한 질문만 보고 있어요.</span><button type="button" class="p3-star-go" onclick="PNotes.practice()">체크한 질문으로 면접 연습</button></div>
@@ -8985,6 +8987,7 @@ async function handleLogout(){
   state.resumeText = ''; state.cvText = ''; state.cvFileName = ''; state.resumeFull = ''; state.cvFull = ''; try{ DocQ.followMap = new Map(); }catch(_){}
   try{ AnswerAudio.clear(); }catch(_){}
   try{ SelfCam.reset(); }catch(_){}
+  try{ PNotes.loaded = false; SeenQ.loaded = false; }catch(_){}   // 2026-12-28a 다시 로그인하면 내 답변·열람 기록을 서버에서 새로 받음
   if(accessWatchTimer){ clearInterval(accessWatchTimer); accessWatchTimer = null; }
   await Activity.log('logout'); await Activity.offline();
   stopLiveRefresh();
@@ -12042,6 +12045,7 @@ function openPractice(fieldId){
   // 첫 분류는 펼쳐 두기
   const firstBlock = document.querySelector(`#qa-panel-${defaultTab} .qa-cat-block`); if(firstBlock) firstBlock.classList.add('open');
 
+  try{ SeenQ.paint(); SeenQ.load().then(ok=>{ if(ok) SeenQ.paint(); }); }catch(_){}   // 2026-12-28a 예전에 열어 본 질문 표시를 다시 살림
   updatePracticeProgress();
   showScreen('screen-practice');
   try{ PNotes.paint(); PNotes.load().then(()=>PNotes.paint()); }catch(_){}   // 2026-10-22t 체크한 질문·내 답변
@@ -12057,7 +12061,7 @@ function switchPracticeTab(tabKey){
   filterPracticeQA();
 }
 function setPracticeScope(v){ state.practiceScope = v; document.querySelectorAll('#p3-scope button').forEach(b=>b.classList.toggle('on', b.dataset.v===v)); filterPracticeQA(); }
-function setPracticeSeen(v){ { const sc = document.getElementById('screen-practice'); if(sc) sc.classList.toggle('star-mode', v === 'star'); } if(v === 'star' && state.practiceScope !== 'all'){ state.practiceScope = 'all'; document.querySelectorAll('#p3-scope button').forEach(b=>b.classList.toggle('on', b.dataset.v==='all')); } state.practiceSeen = v; document.querySelectorAll('#p3-seen button').forEach(b=>b.classList.toggle('on', b.dataset.v===v)); filterPracticeQA(); }
+function setPracticeSeen(v){ { const sc = document.getElementById('screen-practice'); if(sc) sc.classList.toggle('star-mode', v === 'star' || v === 'mine'); } if((v === 'star' || v === 'mine') && state.practiceScope !== 'all'){ state.practiceScope = 'all'; document.querySelectorAll('#p3-scope button').forEach(b=>b.classList.toggle('on', b.dataset.v==='all')); } state.practiceSeen = v; document.querySelectorAll('#p3-seen button').forEach(b=>b.classList.toggle('on', b.dataset.v===v)); filterPracticeQA(); }
 /* 검색어 · 현재 탭/전체 · 열람 여부 조건으로 질문 보이기/숨기기 */
 function filterPracticeQA(){
   const q = ((document.getElementById('p3-search')||{}).value || '').trim().toLowerCase();
@@ -12078,7 +12082,7 @@ function filterPracticeQA(){
         const id = item.id.replace(/^qa-/, '');
         const viewed = state.viewedQA.has(id);
         const text = (item.dataset.q || '').toLowerCase();
-        const ok = (!q || text.includes(q)) && (seen==='all' || (seen==='star' ? PNotes.isStarred(item.dataset.q) : seen==='seen' ? viewed : !viewed));
+        const ok = (!q || text.includes(q)) && (seen==='all' || (seen==='star' ? PNotes.isStarred(item.dataset.q) : seen==='mine' ? PNotes.hasAnswer(item.dataset.q) : seen==='seen' ? viewed : !viewed));
         item.classList.toggle('hidden', !ok); if(ok) n++;
       });
       block.classList.toggle('hidden', n===0);
@@ -12087,7 +12091,7 @@ function filterPracticeQA(){
     });
     panel.classList.toggle('none', shownInPanel===0 && scope==='all');
   });
-  const empty = document.getElementById('p3-empty'); if(empty){ empty.style.display = shownTotal ? 'none' : ''; empty.textContent = (seen === 'star' && !shownTotal) ? '아직 체크한 질문이 없어요. 질문 왼쪽의 ☆를 눌러 취약한 질문을 체크해 두세요.' : '조건에 맞는 질문이 없어요. 검색어나 필터를 바꿔보세요.'; }
+  const empty = document.getElementById('p3-empty'); if(empty){ empty.style.display = shownTotal ? 'none' : ''; empty.textContent = (seen === 'star' && !shownTotal) ? '아직 체크한 질문이 없어요. 질문 왼쪽의 ☆를 눌러 취약한 질문을 체크해 두세요.' : (seen === 'mine' && !shownTotal && !q) ? '아직 적어 둔 답변이 없어요. 질문을 펼치고 "내 답변 쓰기"를 눌러 적어 두세요.' : '조건에 맞는 질문이 없어요. 검색어나 필터를 바꿔보세요.'; }
   try{ PNotes.paintBar(); }catch(_){}
 }
 function togglePracticeTips(){ const el = document.getElementById('p3-tips'); if(!el) return; el.classList.toggle('open'); const sp = el.querySelector('.p3-tips-toggle span'); if(sp) sp.textContent = el.classList.contains('open') ? '팁 접기' : '답변 연습 팁 더 보기'; }
@@ -12110,7 +12114,7 @@ function renderQAList(list, prefix){
     return `<div class="qa-item" id="qa-${id}" data-q="${escapeHtml(item.q)}">
       <div class="qa-q-row"><button type="button" class="qa-star" onclick="PNotes.toggleStar(this)" aria-pressed="false" title="취약한 질문으로 체크해 두기">☆</button>
       <button type="button" class="qa-question" onclick="toggleQA('${id}')">
-        <span class="qa-q-text">${diffBadge}${escapeHtml(item.q)}</span>
+        <span class="qa-q-text">${diffBadge}${escapeHtml(item.q)}<span class="qa-my-mark">✎ 내 답변</span></span>
         <span class="qa-seen-mark"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10l3.5 3.5L15 7"/></svg>열람함</span>
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </button>
@@ -12147,6 +12151,7 @@ function toggleQA(id){
     state.viewedQA.add(id);
     el.classList.add('seen');
     try{ PracticeTrack.view(el.dataset.q || id); }catch(_){}
+    try{ SeenQ.add(el.dataset.q); }catch(_){}
     updatePracticeProgress();
   }
 }
@@ -13316,6 +13321,7 @@ const PNotes = {
   },
   get(q){ this._ensureUser(); return this.map.get(this.key(q)); },
   isStarred(q){ const r = this.get(q); return !!(r && r.starred); },
+  hasAnswer(q){ const r = this.get(q); return !!(r && r.my_answer && r.my_answer.trim()); },
   starred(){ this._ensureUser(); return [...this.map.values()].filter(r=>r.starred); },
   set(q, patch){
     this._ensureUser(); const k = this.key(q); if(!k) return null;
@@ -13397,13 +13403,17 @@ const PNotes = {
     const items = [...document.querySelectorAll('#screen-practice .qa-item')].filter(it=>this.isStarred(it.dataset.q));
     const n = items.length, nEl = document.getElementById('p3-star-n'); if(nEl) nEl.textContent = n;
     { const qb = document.getElementById('p3-star-quick'), qn = document.getElementById('p3-star-qn'); if(qb) qb.hidden = !n; if(qn) qn.textContent = n; }
+    { const m = [...document.querySelectorAll('#screen-practice .qa-item.has-my')].length, a = document.getElementById('p3-my-n'), qb = document.getElementById('p3-my-quick'), qn = document.getElementById('p3-my-qn'); if(a) a.textContent = m; if(qb) qb.hidden = !m; if(qn) qn.textContent = m; }
     const bar = document.getElementById('p3-star-bar'), txt = document.getElementById('p3-star-txt');
     if(bar){ bar.hidden = !(state.practiceSeen === 'star' && n > 0); if(txt) txt.innerHTML = `체크한 질문 <b>${n}</b>개 · 내 답변 ${items.filter(it=>{ const r = this.get(it.dataset.q); return r && r.my_answer; }).length}개 작성`; }
   },
   /** 휴대폰에서 면접 직전 바로: 체크한 질문만 펼쳐 보기 */
-  showStarred(){
-    setPracticeSeen('star');
-    document.querySelectorAll('#screen-practice .qa-item.starred').forEach(it=>{ const b = it.closest('.qa-cat-block'); if(b) b.classList.add('open'); });
+  showStarred(){ this._showOnly('star', '.starred'); },
+  /** 2026-12-28a 내 답변을 적어 둔 질문만 펼쳐 보기 */
+  showMine(){ this._showOnly('mine', '.has-my'); document.querySelectorAll('#screen-practice .qa-item.has-my').forEach(it=>it.classList.add('open')); },
+  _showOnly(v, cls){
+    setPracticeSeen(v);
+    document.querySelectorAll('#screen-practice .qa-item' + cls).forEach(it=>{ const b = it.closest('.qa-cat-block'); if(b) b.classList.add('open'); });
     const t = document.getElementById('p3-seen'); if(t){ const y = t.getBoundingClientRect().top + window.scrollY - 90; window.scrollTo({ top: Math.max(0, y), behavior:'smooth' }); }
   },
   /** 체크한 질문으로 복습 면접 (최대 10개) */
@@ -13431,6 +13441,33 @@ const PNotes = {
         + rows.map(r=>`<div class="au-note"><div class="au-note-q">${r.starred ? '<span class="au-note-star">★</span>' : ''}${escapeHtml(r.q_text || '')}${r.field_id ? ` <small>${escapeHtml(fname(r.field_id))}</small>` : ''}</div>${r.my_answer && r.my_answer.trim() ? `<div class="au-note-a">${escapeHtml(r.my_answer)}</div>` : '<div class="au-note-a empty">내 답변은 아직 없어요</div>'}<div class="au-note-t">${formatDateShort(r.updated_at)}</div></div>`).join('')
         + `</details>`;
     }catch(e){ console.warn('[내 답변 불러오기 실패]', e.message || e); return ''; }
+  },
+};
+/* 2026-12-28a 열람한 질문 유지 (면접자 의견): 예전엔 화면을 열 때마다 '열람함' 표시가 0부터 다시 시작했음.
+   이미 서버에 쌓이고 있던 방문 기록(practice_visits.viewed_q)을 모아 다시 표시 → 로그아웃하거나 다른 기기에서 들어와도 그대로.
+   인터넷이 안 될 때를 위해 이 기기에도 남겨 둠. 문항은 글(질문 원문)로 맞춤 */
+const SeenQ = {
+  uid:null, set:new Set(), loaded:false,
+  _lk(){ return 'stenotalk_seenq_' + (this.uid || 'guest'); },
+  _saveLocal(){ try{ localStorage.setItem(this._lk(), JSON.stringify([...this.set].slice(-1500))); }catch(_){} },
+  _ensureUser(){ const u = state.currentUser; if(!u) return false; if(this.uid !== u.id){ this.uid = u.id; this.set = new Set(); this.loaded = false; try{ (JSON.parse(localStorage.getItem(this._lk()) || '[]') || []).forEach(k=>this.set.add(k)); }catch(_){} } return true; },
+  add(q){ if(!q || !this._ensureUser()) return; const k = PNotes.key(q); if(!this.set.has(k)){ this.set.add(k); this._saveLocal(); } },
+  async load(){
+    if(!this._ensureUser() || this.loaded) return false;
+    const uid = this.uid;
+    try{
+      const { data, error } = await sb.from('practice_visits').select('viewed_q').eq('user_id', uid).gt('viewed_count', 0).order('started_at', { ascending:false }).limit(1000);
+      if(error) throw error;
+      if(this.uid !== uid) return false;
+      (data || []).forEach(r=>(r.viewed_q || []).forEach(q=>this.set.add(PNotes.key(q))));
+      this.loaded = true; this._saveLocal(); return true;
+    }catch(e){ console.warn('[열람 기록 불러오기 실패 → 이 기기 기록 사용]', e.message || e); return false; }
+  },
+  paint(){
+    if(!this._ensureUser()) return;
+    document.querySelectorAll('#screen-practice .qa-item').forEach(it=>{ if(this.set.has(PNotes.key(it.dataset.q))){ state.viewedQA.add(it.id.replace(/^qa-/, '')); it.classList.add('seen'); } });
+    updatePracticeProgress();
+    if(state.practiceSeen === 'seen' || state.practiceSeen === 'unseen') filterPracticeQA();
   },
 };
 const PracticeTrack = {
@@ -13980,6 +14017,7 @@ const DocQ = {
   },
   // 사람 정보·샘플 안내 등 질문 재료로 쓰면 안 되는 문장
   _skip(s){
+    if(/(하여야\s*(한다|합니다)|유의사항|주의사항|불이익|응시번호|응시표|응시원서|서약|작성\s*요령|용지 기재|빠짐없이)/.test(s)) return true;   // 2026-12-28a 지원서 양식의 안내문
     return /(시연용|가상 샘플|실존 인물|성명|연락처|이메일|e-?mail|생년|주소|휴대폰|전화|010-|@|주민등록|\d{6}-\d)/i.test(s);
   },
   _j(word, pair){
@@ -14043,15 +14081,17 @@ const DocQ = {
     return 'general';
   },
   _sentences(body){
+    // 2026-12-28a: PDF에서 마침표·쉼표가 줄 끝으로 밀려난 글("…했습니다 하지만 … 경험을.⏎통해")은 줄 끝의 떠도는 기호를 떼고 다시 이어 붙임
+    if((body.match(/니다 (?=[가-힣])/g) || []).length >= 3) body = body.replace(/([^다요\s\d.,])[.,]+\n/g, '$1\n');
     // 2026-10-22a: PDF 줄바꿈이 낱말 가운데서 끊긴 경우 붙임 (예: '만들었습\n니다' → '만들었습니다'. 예전엔 띄어서 '만들었습 다'로 인용됐음)
     body = body.replace(/([가-힣])\n(?=(?:습니다|읍니다|니다|니까)(?:[.!?,]|\s|$))/g, '$1').replace(/(니)\n(?=다(?:[.!?,]|\s|$))/g, '$1');
     // 다음 줄이 조사·어미 한 글자로 시작하면 앞 낱말에 붙임 (역량\n을 → 역량을, 꼼꼼하\n게 → 꼼꼼하게, 각\n종 → 각종). 그·이·더처럼 혼자 쓰는 말은 제외
     body = body.replace(/([가-힣])\n(?=([가-힣])(?:[\s,.!?]|$))/g, (m, a, b)=> /[그이저더잘또꼭늘및등약총첫한두세네몇안못좀제내수]/.test(b) ? a + '\n' : a);
     // 2026-10-26a: 줄 끝 조각이 한 글자이고 그 앞이 띄어쓰기·문장 시작이면 다음 줄과 붙임 (중\n환자실 → 중환자실). 혼자 쓰는 말(그·이·수 …)은 제외
-    body = body.replace(/(^|[\s(])([가-힣])\n(?=[가-힣])/g, (m, pre, a)=> /[그이저더잘또꼭늘및등약총첫한두세네몇안못좀제내수]/.test(a) ? m : pre + a);
+    body = body.replace(/(^|[\s(])([가-힣])\n(?=[가-힣])/g, (m, pre, a)=> /[그이저더잘또꼭늘및등약총첫한두세네몇안못좀제내수온할된때볼줄]/.test(a) ? m : pre + a);
     // 그 밖에 한글과 한글 사이 줄바꿈은 낱말이 끊긴 것인지 알 수 없어 표시(\u2063)해 두고, 인용할 때 이 표시가 든 절은 뒤로 미룸
     body = body.replace(/([가-힣])\n(?=[가-힣])/g, '$1\u2063');
-    return body.replace(/\n/g, ' ').split(/(?<=[다요])\.\s+|(?<=[.!?])\s+(?=[가-힣A-Z"'‘“])/).map(s=>s.trim()).filter(s=>s.length >= 12);
+    return body.replace(/\n/g, ' ').split(/(?<=[다요])\.\s+|(?<=[.!?])\s+(?=[가-힣A-Z"'‘“])|(?<=[가-힣]니다)[.,\d]*\s+(?=[가-힣])/).map(s=>s.trim()).filter(s=>s.length >= 12);
   },
   _feat(s){
     return {
@@ -14072,6 +14112,11 @@ const DocQ = {
     if(/^[\d\s.~∼～\-–—/·,)]+/.test(t) && /^\d/.test(t)) return false;
     if(/[~∼～]/.test(t)) return false;
     if((t.match(/[가-힣]/g) || []).length < 2) return false;
+    // 2026-12-28a: 낱말이 잘린 채 시작하거나(가 또 다른 …, 무 태도를 …) 조사가 홀로 떨어진 조각, 숫자가 뒤섞인 조각은 쓰지 않음
+    { const f = t.split(/\s+/)[0]; if(/^[가-힣]$/.test(f) && !/[그이저더잘또꼭늘첫한두세네몇안못좀제내총약매각전현본당새옛온]/.test(f)) return false; }
+    if(/^(나씩|라는|이라는|에서|으로|하는|되는)\s/.test(t)) return false;
+    if(/\s(과|와|을|를|은|는|의|에|로|으로|이라는|에서)(?=\s)/.test(t)) return false;
+    if(/[가-힣]\d+,\s*\d|급\s급|습니다\s/.test(t)) return false;
     if(/(^|\s)[가-힣](\s[가-힣]){2,}(\s|$)/.test(t)) return false;   // '자 기 소 개'처럼 한 글자씩 끊긴 조각
     return true;
   },
@@ -14127,6 +14172,37 @@ const DocQ = {
     decide: ['그렇게 마음먹게 된 결정적인 계기를 말씀해 주세요.', '그 결심을 하게 된 상황을 말씀해 주세요.'],
     trait: ['그런 성향이 드러났던 일을 하나 말씀해 주세요.', '그 성향이 실제로 도움이 됐던 일을 말씀해 주세요.'],
     action: ['실제로 어떤 상황에서 어떻게 하셨는지 말씀해 주세요.', '그때 본인이 맡은 일과 결과를 말씀해 주세요.', '그 일을 하면서 가장 신경 쓴 부분을 말씀해 주세요.'],
+    // 2026-12-28a
+    work: ['그때 하신 일 가운데 가장 기억에 남는 일을 말씀해 주세요.', '그곳에서 주로 맡으신 일을 말씀해 주세요.'],
+    how: ['구체적으로 어떻게 하셨는지 말씀해 주세요.', '그 과정에서 가장 어려웠던 점을 말씀해 주세요.'],
+    saw: ['그때 어떤 점이 가장 인상 깊었는지 말씀해 주세요.', '그 일이 진로를 정하는 데 어떤 영향을 주었는지 말씀해 주세요.'],
+    more: ['그 내용을 조금 더 자세히 말씀해 주세요.', '그 내용을 구체적인 사례와 함께 말씀해 주세요.'],
+  },
+  /** 2026-12-28a: 묻는 말은 '인용한 부분'만 보고 고름. 예전엔 긴 문장 전체를 보고 골라서, 인용한 구절과 묻는 말이 서로 안 맞았음
+   *  (예: '국정감사 현장을 기록하는 속기사를 보게 되었다' → "실제로 어떻게 하셨는지"). 확실하지 않으면 어디에나 맞는 'more'.
+   *  다른 사람이 한 일(…께서 …하셨다)은 질문으로 쓰지 않음(null) */
+  _kindOfQuote(q){
+    const t = String(q || '').replace(/\u2063/g, ' ').trim();
+    if(/께서|셨다$|(측|회사|기관|학교)에서[는도]? .*(우려|판단|요구)했다$/.test(t)) return null;
+    if(/(겠다|싶다|고자 한다|(계획|목표|포부)(이다|다))$/.test(t)) return 'plan';
+    if(/(보게 되었|보게 됐|접하게 되|접하게 됐|권유받|권유를 받|추천받|추천을 받)/.test(t)) return 'saw';
+    if(/(결심|다짐했|마음먹|목표를 세|목표가 (분명|생)|도전했|도전하게|지원했|지원하게|선택했|선택하게)/.test(t)) return 'decide';
+    if(/(알게 되었|알게 됐|깨달|배웠|느꼈|실감했)/.test(t)) return 'learn';
+    if(/(생각한다|생각했다|믿는다|라고 본다)$/.test(t)) return 'belief';
+    if(/(의견이 달랐|의견이 갈렸|갈등이|이견이|충돌이)/.test(t)) return 'conflict';
+    if(/(제안했|설득했|조율했|절충했|양보했)다$/.test(t)) return 'conflictAct';
+    if(/(줄였|높였|늘렸|수상했|수상하|받았|달성했|시행되었|자리 ?잡|개선했|개선되|향상되|인정받|성공했|늘어났|줄어들|조회수를|1등을 했|우승했)/.test(t) && !/교육 ?받았/.test(t)) return 'result';
+    if(/((자격|급|자격증).{0,14}(취득|합격)했|정확도.{0,12}유지|타수)/.test(t)) return 'skill';
+    if(/(좋아했|즐겼|관심이 많|관심을 가|흥미를)/.test(t)) return 'trait';
+    if(/(근무했|일했|근무하고 있|재직했|활동했)다?$/.test(t)) return 'work';
+    if(/(익혔|숙지했|노력했|노력해 왔|키웠|길렀|살폈|반복했|병행했|실천했|들였|극복했|유지해 왔)다?$/.test(t)) return 'how';
+    if(/(맡았|담당했|작성했|작성해 왔|기록했|속기했|만들었|제작했|정리했|참여했|경험했|활용했|확인했|검수했|검토했|대조했|준비했|도왔|운영했|진행했|수행했|통역했|해결했)다?$/.test(t) && !/^저를 /.test(t)) return 'action';
+    return 'more';
+  },
+  _scoreOf(kind, sec, f, q){
+    const base = { result:8, conflictAct:8, work:7, conflict:6, action:6, how:6, skill:6, learn:5, decide:5, saw:4, plan:3, trait:3, belief:2, more:1 }[kind] || 1;
+    return base + (f.num && /result|action|work/.test(kind) ? 1 : 0) + (sec.kind === 'competency' && /action|work|how/.test(kind) ? 1 : 0)
+      + (/(속기|회의록|회의|기록|녹취|의회|법원|자막|통역)/.test(q) ? 1 : 0);
   },
   _q(sec, kind, quote){
     // 2026-10-21h: 한 번에 하나만 묻도록 짧게 (나머지는 꼬리질문으로)
@@ -14151,33 +14227,29 @@ const DocQ = {
       case 'learn': return '그 깨달음이 지금 공부하거나 일하는 방식에 어떻게 이어지고 있는지 말씀해 주세요.';
       case 'decide': return '준비하면서 가장 힘들었던 순간을 어떻게 넘기셨는지 말씀해 주세요.';
       case 'trait': return '그 성향이 속기 업무에서 어떤 장점이 되는지 말씀해 주세요.';
+      case 'work': return '그 경험에서 속기 업무에 이어지는 점이 있으면 말씀해 주세요.';
+      case 'saw': return '그 뒤로 실제로 어떤 준비를 시작하셨는지 말씀해 주세요.';
+      case 'more': return '그 일이 지금 지원하신 업무와 어떻게 이어지는지 말씀해 주세요.';
       default: return q ? '그렇게 했을 때 실제로 달라진 점을 말씀해 주세요.' : '';
     }
   },
   fromResume(raw){
-    const text = this.clean(raw);
+    let text = this.clean(raw);
     if(!text) return [];
+    // 2026-12-28a: 응시원서·이력서와 자기소개서가 한 파일이면 '자기소개서' 제목 뒤부터 봄. 머리말로 잘못 잡힌 양식 문구는 항목 이름으로 부르지 않음
+    { const at = text.lastIndexOf('\n자기소개서\n'); if(at > 0 && text.length - at > 300) text = text.slice(at + 7); }
     const out = [];
     this._sections(text).forEach(sec=>{
+      if(/(메일|전화|추가할|용지|기재|유의|주의|보완|서약|요령|첨부|서명|응시)/.test(sec.title)) sec.title = '';
       const sents = this._sentences(sec.body).filter(s=>!this._skip(s));
       sents.forEach((s, i)=>{
         const f = this._feat(s);
-        let kind = null, score = 0;
-        const skill = /(취득|유지하고 있|합격했|자격을|급을|타수|정확도)/.test(s);
-        if(f.belief){ if(sec.kind === 'motive' || sec.kind === 'general'){ kind = 'belief'; score = 2; } }
-        else if(f.result && f.action){ kind = 'result'; score = f.num ? 9 : 6; }
-        else if((sec.kind === 'conflict' || f.conflict) && /(제안|설득|듣고|조율|대화|양보|맞춰|절충)/.test(s)){ kind = 'conflictAct'; score = 8; }
-        else if(f.conflict || (sec.kind === 'conflict' && f.action)){ kind = 'conflict'; score = 5; }
-        else if(sec.kind === 'motive' && /경험/.test(s)){ kind = 'motive'; score = 7; }
-        else if(skill){ kind = 'skill'; score = 5; }
-        else if(/(알게 되었|알게 됐|깨달|배웠|느꼈|결심|다짐|마음먹)/.test(s)){ kind = /(결심|다짐|마음먹)/.test(s) ? 'decide' : 'learn'; score = sec.kind === 'motive' ? 6 : 5; }
-        else if(/(좋아했|즐겼|관심이 많|관심을 가|흥미를)/.test(s)){ kind = 'trait'; score = 3; }
-        else if(f.action && !f.plan){ kind = 'action'; score = 5 + (f.num ? 1 : 0) + (sec.kind === 'competency' ? 1 : 0); }
-        else if(sec.kind === 'plan' && f.plan){ kind = 'plan'; score = 3 + (/경험/.test(s) ? 1 : 0); }
-        else if(sec.kind === 'conflict' && f.result){ kind = 'result'; score = 5; }
-        if(!kind) return;
         const quote = this._quote(s);
         if(!quote) return;
+        const isNp = typeof quote === 'object';
+        const kind = isNp ? 'action' : this._kindOfQuote(quote);   // 2026-12-28a 인용한 부분으로 판단
+        if(!kind) return;
+        let score = this._scoreOf(kind, sec, f, isNp ? quote.np : quote);
         if(!this._quoteOk(typeof quote === 'object' ? quote.np : quote)) return;
         { const qs = typeof quote === 'object' ? quote.np : quote; if(/\u2063/.test(qs)) score -= 8; }   // 줄바꿈에서 낱말이 끊겼을 수 있는 인용은 뒤로 (2026-10-26a 3 → 8)
         const q = this._q(sec, kind, quote).replace(/\u2063/g, ' ');
@@ -14191,12 +14263,55 @@ const DocQ = {
     return out.sort((a,b)=>b.score-a.score);
   },
   _cvLabel: /(학력|자격증|자격 사항|자격사항|자격|면허|어학|속기 속도|경력 및 실무 경험|경력사항|경력 사항|경력|실무 경험|대외활동|활동 사항|활동|봉사활동|봉사|교육 및 수상|교육 사항|교육|수상 경력|수상|기타|인적 사항|인적사항|병역|컴퓨터 활용)/,
+  /** 2026-12-28a: 공공기관 '경력채용 이력서'의 표(자격증명·취득일·검정기관 / 근무기관·근무기간·직위·담당업무).
+   *  글자만 뽑으면 칸 이름과 다음 줄이 뒤섞여 '대한상공회의소 경 력 근무기관 근무기간 …' 같은 엉뚱한 경력이 질문으로 나왔음.
+   *  표 부분을 따로 읽고(rows), 나머지 글(rest)만 예전 방식으로 읽음. 어느 기관의 일인지 확실한 줄만 씀 */
+  _cvTables(text){
+    const rows = []; let rest = String(text || '');
+    const DT = String.raw`(\d{4})\s*(?:[.\-/]|년)\s*(\d{1,2})\s*(?:(?:[.\-/]|월)\s*(?:\d{1,2}\s*(?:일|\.)?)?)?`;
+    const flat = x=>String(x || '').replace(/(특별|광역|자치|특별자치)\n(?=[시도구])/g, '$1').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
+    const cutAt = (from, re)=>{ const t = rest.slice(from).search(re); return t < 0 ? rest.length : from + t; };
+    // 자격증 표
+    const CH = /자격증명[^\n]*(?:검정|발행|시행)\s*(?:기관|처)[^\n]*\n?/;
+    for(let n = 0; n < 4; n++){
+      const m = rest.match(CH); if(!m) break;
+      const st = m.index + m[0].length, en = cutAt(st, /(^|\n)\s*(경\s*력(\s|$)|[가-하]\s*\.?\s*(우대|응시|공통|경력)|학\s*위|근무\s*(기관|처)|자격증명|위에 기재)/);
+      rest.slice(st, en).split('\n').forEach(line=>{
+        const d = line.match(new RegExp('^(.{2,30}?)\\s+' + DT)); if(!d) return;
+        const name = d[1].replace(/급\s*(\d)$/, '$1급').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
+        if(/속기/.test(name) && +d[2] >= 1950) rows.push({ kind:'cert', when:`${+d[2]}년 ${+d[3]}월`, main:name, core:name.replace(/\s*\d급$/, ''), paren:'', extra:[], raw:flat(line), y:+d[2] });
+      });
+      rest = rest.slice(0, m.index) + '\n' + rest.slice(en);
+    }
+    // 경력 표
+    const WH = /근무\s*(?:기관|처)(?:명)?\s*근무\s*기간[^\n]*\n?/;
+    const m = rest.match(WH);
+    if(m){
+      const st = m.index + m[0].length, en = cutAt(st, /(^|\n)\s*(학\s*위(\s|$)|전공\s*분야|자격증명|[가-하]\s*\.\s|위에 기재|상기|※|추가할|성\s*명)/);
+      const body = rest.slice(st, en), re = new RegExp(DT + '\\s*[~∼～–—-]\\s*(?:' + DT + '|(현재|재직\\s*중))?\\s*(?:\\(?예정\\)?)?', 'g');
+      const ms = []; let x; while((x = re.exec(body))) ms.push({ at:x.index, end:re.lastIndex, y:+x[1], mo:+x[2], y2:x[3], mo2:x[4], now:x[5] });
+      ms.forEach((k, i)=>{
+        const lineSt = body.lastIndexOf('\n', k.at - 1) + 1;
+        const same = body.slice(lineSt, k.at).trim();
+        const org = flat(same || (i === 0 ? body.slice(0, k.at) : ''));   // 둘째 줄부터는 앞줄의 업무와 섞이므로 같은 줄에 적힌 기관만
+        let duty = body.slice(k.end, i + 1 < ms.length ? body.lastIndexOf('\n', ms[i+1].at) : body.length);
+        if(i + 1 < ms.length) duty = duty.split('\n')[0];
+        duty = flat(duty.replace(/[~∼～]/g, ' ').replace(/^\s*\)?\s*(예정)?\s*(\(\s*\))?/, ''));
+        if(org.replace(/\s/g, '').length < 3 || org.length > 36) return;
+        const until = k.now ? '부터 지금까지' : k.y2 ? `부터 ${+k.y2}년 ${+k.mo2}월까지` : '';
+        rows.push({ kind:'career', tbl:true, when:`${k.y}년 ${k.mo}월${until}`, main:org, paren:duty.length >= 2 && duty.length <= 40 ? duty : '', extra:[], raw:(org + ' ' + duty).trim(), y:k.y });
+      });
+      rest = rest.slice(0, m.index) + '\n' + rest.slice(en);
+    }
+    return { rows, rest };
+  },
   fromCv(raw){
+    const tb = this._cvTables(this.clean(raw));
     // 2026-10-22a: '2023. 05. 30.'처럼 날짜까지 적힌 경우 일(日)을 떼고 연·월만 남김 (예전엔 '30. ~'이 경력 이름으로 인용됐음)
-    const text = this.clean(raw).replace(/\n/g, ' ')
+    const text = tb.rest.replace(/\n/g, ' ')
       .replace(/(\d{4}\s*[.\-/]\s*\d{1,2})\s*[.\-/]\s*\d{1,2}\s*\.?(?=\s|[~∼～–—-]|$)/g, '$1.')
       .replace(/(\d{4}\s*년\s*\d{1,2}\s*월)\s*\d{1,2}\s*일/g, '$1');
-    if(!text) return [];
+    if(!text.trim() && !tb.rows.length) return [];
     // 2024.03 / 2024-03 / 2024/03 / 2024년 3월 (+ ~ 현재 / ~ 2025.02)
     const D = String.raw`(\d{4})\s*(?:[.\-/]\s*|년\s*)(\d{1,2})(?:\s*월)?\.?`;
     const re = new RegExp(D + String.raw`(?:\s*[~∼～–—-]\s*(현재|재직\s*중|진행\s*중|` + String.raw`\d{4}\s*(?:[.\-/]\s*|년\s*)\d{1,2}(?:\s*월)?\.?` + `))?\\s+`, 'g');
@@ -14237,10 +14352,13 @@ const DocQ = {
       if(kind === 'training') main = main.replace(/\s*(수료|이수)$/, '');
       main = main.replace(/\s*\/\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();   // '송무팀 / 주임' → '송무팀 주임' (읽을 때 빗금이 어색함)
       if(!this._quoteOk(main)) return;   // 2026-10-22a 깨진 조각은 질문에서 뺌
+      // 2026-12-28a: 서명란·표 칸 이름·양식 문구가 경력으로 읽힌 것은 뺌 ('지원자: ○○○', '성 명:', '근무기관 근무기간 …')
+      if(/(성명|지원자|서명|작성자|서약|확인합니다|응시|기재|우대사항|근무기관|근무처|근무기간|담당업무|자격증명|검정기관|발행처|취득일|전공분야|학위종류|직위직급)/.test((main + ' ' + paren).replace(/[\s():]/g, ''))) return;
       const until = mk.until ? (/현재|재직|진행/.test(mk.until) ? '부터 지금까지' : (()=>{ const u = mk.until.match(/(\d{4})\D+(\d{1,2})/); return u ? `부터 ${+u[1]}년 ${+u[2]}월까지` : ''; })()) : '';
       const when = `${mk.y}년 ${mk.mo}월${until}`;
       out.push({ kind, when, main, paren, extra, raw: body, y: mk.y });
     });
+    tb.rows.forEach(x=>out.push(x));
     const rel = x=>(/(속기|회의록|녹취|문자통역|자막|기록|의회|국회|법원|공청회|통역|검찰|재판)/.test(x.raw) ? 5 : 0);
     const kindScore = { career: 6, volunteer: 4, award: 4, training: 3, cert: 1 };
     out.forEach(x=>{ x.score = (kindScore[x.kind]||0) + rel(x) + (x.extra.length || x.paren ? 1 : 0) + Math.max(0, Math.min(8, x.y - 2018)) * 0.2; });
@@ -14260,7 +14378,8 @@ const DocQ = {
       }else if(x.kind === 'cert'){
         q = this._pick([`이력서에 ${item} 자격을 적으셨는데요, 준비하며 가장 힘들었던 점을 어떻게 넘기셨는지 말씀해 주세요.`, `이력서에 적으신 ${item} 자격을 준비하실 때, 가장 효과가 있었던 공부 방법을 말씀해 주세요.`]);
       }else{
-        q = this._pick([`이력서에 ${x.when} ${item} 경력을 적으셨는데요, 그 일에서 맡으신 역할을 말씀해 주세요.`, `이력서에 적으신 ${item} 경력에서, 가장 많이 하신 업무를 말씀해 주세요.`, `이력서를 보니 ${x.when} ${item} 일을 하셨는데요, 그때 가장 어려웠던 일을 어떻게 해결하셨는지 말씀해 주세요.`]);
+        if(x.tbl) q = this._pick([`이력서에 ${x.when} ${item}에서 일하셨다고 적으셨는데요, 그곳에서 맡으신 역할을 말씀해 주세요.`, `이력서에 적으신 ${item}에서 가장 많이 하신 업무를 말씀해 주세요.`, `이력서를 보니 ${x.when} ${item}에서 일하셨는데요, 그때 가장 어려웠던 일을 어떻게 해결하셨는지 말씀해 주세요.`]);
+        else q = this._pick([`이력서에 ${x.when} ${item} 경력을 적으셨는데요, 그 일에서 맡으신 역할을 말씀해 주세요.`, `이력서에 적으신 ${item} 경력에서, 가장 많이 하신 업무를 말씀해 주세요.`, `이력서를 보니 ${x.when} ${item} 일을 하셨는데요, 그때 가장 어려웠던 일을 어떻게 해결하셨는지 말씀해 주세요.`]);
         // 2026-10-21h: 괄호 안 내용의 뜻(분량·계약 형태·업무 설명)에 맞춰 묻기 ("그만큼의 일을 하면서"처럼 어색한 말 없애기)
         if(x.paren){
           const pq = J("'" + x.paren.slice(0, 40) + "'", '이라고/라고');
@@ -14271,7 +14390,7 @@ const DocQ = {
         if(x.extra.length) follow.push(`같은 기간에 '${x.extra[0].replace(/\s*\([^)]*\)\s*/g,' ').trim().slice(0, 40)}'도 하셨다고 적으셨는데요, 그 일이 앞의 일과 어떻게 달랐는지 말씀해 주세요.`);
         follow.push('그 일에서 가장 기억에 남는 상황을 하나 말씀해 주세요.');
       }
-      return { q: q.replace(/\s{2,}/g, ' '), ref:null, custom:true, doc:'cv', section: x.kind, src: x.raw, kind: x.kind, score: x.score, quoteCore: x.main, follow: follow.filter(Boolean).slice(0, 2),
+      return { q: q.replace(/\s{2,}/g, ' '), ref:null, custom:true, doc:'cv', section: x.kind, src: x.raw, kind: x.kind, score: x.score, quoteCore: x.core || x.main, follow: follow.filter(Boolean).slice(0, 2),
                hint: '이력서에 적은 기간·역할·숫자와 맞게, 내가 직접 한 일을 중심으로 답해 보세요.' };
     });
   },
