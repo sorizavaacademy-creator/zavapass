@@ -12,7 +12,7 @@
 (function(){ try{ var p=location.pathname; if(!/\.github\.io$/i.test(location.hostname) && /^\/stenotalk(\/|$)/i.test(p)){ location.replace('/zavapass' + (p.replace(/^\/stenotalk/i,'') || '/') + location.search + location.hash); } }catch(e){} })();
 (function(){ try{ var p=location.pathname; if(/\/zavapass$/i.test(p)) history.replaceState(null,'',p+'/'+location.search+location.hash); }catch(e){} })();
 (function(){ try{ if(/[?&]v=\d+/.test(location.search)){ var q=new URLSearchParams(location.search); q.delete('v'); var qs=q.toString(); history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash); } }catch(e){} })();
-var APP_VERSION = '2026-12-28a';
+var APP_VERSION = '2026-12-29a';
 </script>
 <script>
 /* 2026-10-20l 카카오톡 등 앱 안의 창(인앱 브라우저)으로 열면 카메라·마이크·음성 인식이 막힘
@@ -10509,7 +10509,9 @@ async function renderDashboard(){
       await attachAdminEmails(list);
       state.adminUsers = list;
       const students = list.filter(u=>isStudentAcct(u));
-      const opened = students.filter(u=>(u.allowed_fields||[]).length>0).length, waiting = students.length - opened;
+      // 2026-12-29a: 권한 대기 = 열린 분야가 없고 기간도 안 끝난 사람 (면접자 관리와 같은 기준).
+      // 아카이브로 승인된 사람은 면접일이 지나면 분야가 자동으로 닫혀서, 기간 끝난 사람이 '권한 대기'로 잘못 세어졌음
+      const waiting = students.filter(u=>!(u.allowed_fields||[]).length && !accessInfo(u.access_until).expired).length, opened = students.length - waiting;
       const now = Date.now(), weekAgoIso = new Date(now - 7*86400000).toISOString();
       const [pr, rr] = await Promise.all([
         sb.from('user_presence').select('user_id,screen,updated_at').then(r=>r, ()=>({error:true})),
@@ -10528,7 +10530,7 @@ async function renderDashboard(){
       statsEl.innerHTML = `<div class="d3-stats-head"><p class="d3-stats-title">면접자 현황</p><span class="d3-stats-scope">관리자 · 전체</span></div>
         <div class="as-hero">
           <div><p class="d3-stat-label">등록된 면접자</p><div class="d3-stat-big"><span class="num">${total}</span><span class="unit">명</span></div></div>
-          ${waiting ? `<button type="button" class="as-alert" onclick="dashAdminGo('__pending')"><em>권한 대기 <b>${waiting}명</b></em><span>눌러서 권한 주기 →</span></button>` : (total ? `<span class="as-ok">✓ 모두 분야가 열려 있어요</span>` : '')}
+          ${waiting ? `<button type="button" class="as-alert" onclick="dashAdminGo('__pending')"><em>권한 대기 <b>${waiting}명</b></em><span>눌러서 권한 주기 →</span></button>` : (total ? `<span class="as-ok">✓ 권한 대기 없음</span>` : '')}
         </div>
         <div class="as-bar" role="img" aria-label="분야 열어 줌 ${opened}명, 권한 대기 ${waiting}명"><span class="as-bar-open" style="width:${total?pctOpen:0}%"></span>${waiting?`<span class="as-bar-wait" style="width:${100-pctOpen}%"></span>`:''}</div>
         <div class="as-legend"><span><i class="dot open"></i>분야 열어 줌 <b>${opened}</b></span><span><i class="dot wait"></i>권한 대기 <b>${waiting}</b></span></div>
