@@ -4,7 +4,7 @@
 가입 확인·승인·만료·회수를 두 프로그램이 서로 알려 주게 하는 기능입니다.
 
 - 아카이브 레포: `sorizavaacademy-creator/archive` (Supabase `swecejgbnlulcqmfffvv`)
-- ZAVAPASS 레포: `sorizavaacademy-creator/zavapass` (Supabase `aqkukxcjcbfxqfesmuva`, 주소 https://dev.sorizavaacademy.com/zavapass/)
+- ZAVAPASS 레포: `sorizavaacademy-creator/zavapass` (Supabase `aqkukxcjcbfxqfesmuva`, 주소 https://www.sorizavaacademy.com/zavapass/)
   `index.html` 한 파일에 새 객체 두 개(`ArchiveLink`, `ArchiveLinkAdmin`)와 가입·로그인·승인 대기·관리자 화면에 한 줄씩 붙였고,
   SQL·서버 함수는 `supabase/` 폴더에 새로 둡니다.
 
